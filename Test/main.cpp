@@ -13,6 +13,8 @@
 #include"LightDirection.h"
 #include"lightPoint.h"
 #include"lightSpot.h"
+#include"Mesh.h"
+#include"Model.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -135,8 +137,10 @@ unsigned int LaodImageToGPU(const char *filename, GLint internalFormat, GLenum f
     stbi_image_free(data);
     return TexBuffer;
 }
-int main()
+int main(int argc, char* argv[])
 {
+    std::string exePath = argv[0];
+    /*std::cout << exePath.substr(0, exePath.find_last_of('\\')) + "\\model\\chair.obj" << std::endl;*/
     //glfw初始化和配置
 #pragma endregion
     glfwInit();
@@ -249,32 +253,32 @@ int main()
         32.0f);
 #pragma endregion  
 #pragma region Light Declare
-    LightDirection lightdirectional = LightDirection(
+    LightDirection lightdirectional(
         glm::vec3(0.05f, 0.05f, 0.05f),
         glm::vec3(0.5f, 0.5f, 0.5f),
         glm::vec3(10.0f, 10.0f, 5.0f),
         glm::vec3(0.4f, 0.4f, 0.4f));
 #pragma endregion
 #pragma region LightPoint Declare
-    lightPoint lightpoint0 = lightPoint(
+    lightPoint lightpoint0 (
         pointLightPositions[0],
         glm::vec3(0.05f,0.05f,0.05f),
         glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(0.0f, 0.0f, 0.8f)
     );
-    lightPoint lightpoint1 = lightPoint(
+    lightPoint lightpoint1(
         pointLightPositions[1],
         glm::vec3(0.05f, 0.05f, 0.05f),
         glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(0.8f, 0.0f, 0.0f)
     );
-    lightPoint lightpoint2 = lightPoint(
+    lightPoint lightpoint2(
         pointLightPositions[2],
         glm::vec3(0.05f, 0.05f, 0.05f),
         glm::vec3(1.0f, 1.0f, 1.0f),
         glm::vec3(0.0f, 0.8f, 0.0f)
     );
-    lightPoint lightpoint3 = lightPoint(
+    lightPoint lightpoint3(
         pointLightPositions[3],
         glm::vec3(0.05f, 0.05f, 0.05f),
         glm::vec3(1.0f, 1.0f, 1.0f),
@@ -283,34 +287,38 @@ int main()
 #pragma endregion
     //glm::vec3 position, glm::vec3 angels, glm::vec3 diffuse, glm::vec3 ambient
 #pragma region lightSpot Declare
-    lightSpot lightspot = lightSpot(glm::vec3(camera.Position.x, camera.Position.y, camera.Position.z),
+    lightSpot lightspot(glm::vec3(camera.Position.x, camera.Position.y, camera.Position.z),
         glm::vec3(2.0f, 2.0f, 2.0f), 
         glm::vec3(1.0f, 0.0f, 0.0f),
         glm::vec3(0.0f, 0.0f, 0.0f)
     );
 #pragma endregion
+
 // 定义VAO.VBO
-    unsigned int VBO;
-    unsigned int VAO;
+#pragma region Init and Load Models to VAO,VBO
+    //Mesh cube(vertices);
+    Model model(exePath.substr(0, exePath.find_last_of('\\')) + "\\model\\chair.obj");
+    //unsigned int VBO;
+    //unsigned int VAO;
   
-    glGenBuffers(1, &VBO);
-    glGenVertexArrays(1, &VAO);
+    //glGenBuffers(1, &VBO);
+    //glGenVertexArrays(1, &VAO);
 
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    //glBindVertexArray(VAO);
+    //glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    //
+    //glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glEnableVertexAttribArray(2);
+    //glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    //glEnableVertexAttribArray(0);
+    //glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    //glEnableVertexAttribArray(1);
+    //glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    //glEnableVertexAttribArray(2);
 
-    // 解绑
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
+    //// 解绑
+    //glBindBuffer(GL_ARRAY_BUFFER, 0);
+    //glBindVertexArray(0);
     //计算变换矩阵
         glm::mat4 trans;
         glm::mat4 modelMat;
@@ -326,15 +334,15 @@ int main()
         viewMat = camera.GetViewMatrix();
         processInput(window);
 
-        glClearColor(0.75f, 0.52f, 0.3f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         //清除以前的z-buffer，更新
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         // 激活纹理单元并绑定纹理
-        glActiveTexture(GL_TEXTURE0);
+       /* glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, myMaterial->diffuse);
         glActiveTexture(GL_TEXTURE0 + 1);
         glBindTexture(GL_TEXTURE_2D, myMaterial->specular);
-        glBindVertexArray(VAO);
+        glBindVertexArray(VAO);*/
         // 使用shader
         myShader->use();
         static bool printed = false;
@@ -352,7 +360,7 @@ if (!printed) {
     printed = true;
 }
         // 绘制10个立方体
-        for (int i = 0; i < 10; i++)
+       for (int i = 0; i < 1; i++)
         {
             glm::mat4 roop_modelMat = glm::mat4(1.0f);
             roop_modelMat = glm::translate(roop_modelMat, cubePositions[i]);
@@ -414,7 +422,9 @@ if (!printed) {
       
            
             myShader->setVec3("cameraPos", camera.Position);
-            glDrawArrays(GL_TRIANGLES, 0, 36);
+            //glDrawArrays(GL_TRIANGLES, 0, 36);
+            //cube.Draw(myMaterial->shader);
+            model.Draw(myMaterial->shader);
       
         }
        
@@ -427,8 +437,8 @@ if (!printed) {
       
     }
     
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
+   /* glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);*/
  
 
     glfwTerminate(); 

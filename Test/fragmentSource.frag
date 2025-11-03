@@ -97,6 +97,6 @@ void main()
 		spotStrength = 0.0f;
 	}
 		final = ambient + (diffuse + specular) * spotStrength;
-	
-	FragColor = vec4(final, 1.0); // 只显示纹理
+	//FragColor = vec4(final,1.0f);
+	FragColor = vec4(1.0,1.0,1.0, 1.0); // 只显示纹理
 };
