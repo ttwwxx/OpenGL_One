@@ -10,7 +10,7 @@ struct Material{
 	sampler2D diffuse;
 	sampler2D specular;
 };
-//Æ½ĞĞ¹â
+//å¹³è¡Œå…‰
 struct LightDiractional
 {
 	vec3 direction;
@@ -18,7 +18,7 @@ struct LightDiractional
 	vec3 diffuse;
 	vec3 specular;
 };
-//µã¹âÔ´
+//ç‚¹å…‰æº
 struct LightPoint
 {
 	vec3 position;
@@ -30,7 +30,7 @@ struct LightPoint
 	float linear;
 	float quadratic;
 };
-//¾Û¹âµÆ
+//èšå…‰ç¯
 struct LightSpot
 {
 	vec3 position;
@@ -57,22 +57,22 @@ vec3 CaculateLightSpot(LightSpot lights, vec3 normal, vec3 fragPos,vec3 viewDir)
 
 void main()
 {
-	vec3 normal = normalize(Normal) * 0.5f + 0.5f ;
+	vec3 normal = normalize(Normal);  // ä¿æŒæ³•çº¿åœ¨[-1,1]èŒƒå›´ç”¨äºå…‰ç…§è®¡ç®—
 	vec3 viewDir = normalize(cameraPos - FragPos);
-	//Æ½ĞĞ¹â¼ÆËã
+	//å¹³è¡Œå…‰è®¡ç®—
 	vec3 finalLD = CaculateLightDiractional(lightd, normal, viewDir);
-	//µã¹âÔ´¼ÆËã
+	//ç‚¹å…‰æºè®¡ç®—
 	vec3 finalLP;
 	for(int i = 0; i< NR_POINT_LIGHTS; i++){
 		finalLP += CaculateLightPoint(lightps[i], normal,FragPos,viewDir);
 	}
-	//¾Û¹âµÆ¼ÆËã
+	//èšå…‰ç¯è®¡ç®—
 	vec3 finalLS = CaculateLightSpot(lights,FragPos, normal, viewDir);
 	//
 	vec3 final = finalLD + finalLP + finalLS;
 
-	FragColor = vec4(final,1.0);
-	 // FragColor = texture(material.diffuse, TexCoords);  
+	// Output final lighting result
+	FragColor = vec4(final, 1.0);  
 	
 
 }
@@ -80,15 +80,17 @@ vec3 CaculateLightDiractional(LightDiractional lightd, vec3 normal, vec3 viewDir
 {
 	
 	vec3 lightdDir = normalize(-lightd.direction);
-	//Âş·´Éä¼ÆËã
+	//æ¼«åå°„è®¡ç®—
 	float diff = max(dot(normal, lightdDir),0);
-	//¾µÃæ¹â
+	//é•œé¢å…‰
 	vec3 reflecDir = reflect(-lightdDir, normal);
 	float spec  = pow(max(dot(reflecDir,viewDir),0), material.shininess);
 	vec3 specStrength = pow(texture(material.specular, TexCoords).rgb , vec3(10.0f)) ;
-	//×îÖÕÑÕÉ«¼ÆËã
-	vec3 ambient = lightd.ambient * vec3(texture(material.diffuse, TexCoords));
-	vec3 diffuse = diff * vec3(texture(material.diffuse, TexCoords)) * lightd.diffuse;
+	//æœ€ç»ˆé¢œè‰²è®¡ç®—
+	vec3 texColor = vec3(texture(material.diffuse, TexCoords));
+	if (length(texColor) < 0.01) texColor = vec3(0.8, 0.8, 0.8);  // Use gray if texture is black
+	vec3 ambient = lightd.ambient * texColor;
+	vec3 diffuse = diff * texColor * lightd.diffuse;
 	vec3 specular = spec * specStrength * lightd.diffuse * 0.05f;
 	vec3 final;
 	final = diffuse + ambient + specular;
@@ -98,18 +100,20 @@ vec3 CaculateLightDiractional(LightDiractional lightd, vec3 normal, vec3 viewDir
 vec3 CaculateLightPoint(LightPoint lightp, vec3 normal, vec3 fragPos,vec3 viewDir)
 {
 	vec3 lightDir = normalize(lightp.position - fragPos);
-    // Âş·´Éä×ÅÉ«
+    // æ¼«åå°„ç€è‰²
     float diff = max(dot(normal, lightDir), 0.0);
-    // ¾µÃæ¹â×ÅÉ«
+    // é•œé¢å…‰ç€è‰²
     vec3 reflectDir = reflect(-lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-    // Ë¥¼õ
+    // è¡°å‡
     float distance    = length(lightp.position - fragPos);
     float attenuation = 1.0 / (lightp.constant + lightp.linear * distance + 
                  lightp.quadratic * (distance * distance));    
-    // ºÏ²¢½á¹û
-    vec3 ambient  = lightp.ambient  * vec3(texture(material.diffuse, TexCoords));
-    vec3 diffuse  = lightp.diffuse  * diff * vec3(texture(material.diffuse, TexCoords));
+    // åˆå¹¶ç»“æœ
+    vec3 texColor = vec3(texture(material.diffuse, TexCoords));
+    if (length(texColor) < 0.01) texColor = vec3(0.8, 0.8, 0.8);
+    vec3 ambient  = lightp.ambient  * texColor;
+    vec3 diffuse  = lightp.diffuse  * diff * texColor;
     vec3 specular = lightp.specular * spec * vec3(texture(material.specular, TexCoords));
     ambient  *= attenuation;
     diffuse  *= attenuation;
@@ -134,14 +138,14 @@ vec3 CaculateLightSpot(LightSpot lights, vec3 normal, vec3 fragPos,vec3 viewDir)
 	{
 		LightS = 1.0 -  (cosTheta - lights.cosInnerphy) / (lights.cosOutphy - lights.cosInnerphy); 
 	}
-	// Âş·´Éä×ÅÉ«
+	// æ¼«åå°„ç€è‰²
     float diff = max(dot(normal, lights.direction), 0.0);
 	vec3 diffuse = diff  * vec3(texture(material.diffuse, TexCoords)) * LightS; 
-	//¸ß¹â
+	//é«˜å…‰
 	vec3 reflecDir = reflect(-lights.direction,normal);
 	float spec = pow(max(dot(viewDir , reflecDir) , 0.0), material.shininess);
 	vec3 specular = spec * LightS * vec3(texture(material.specular, TexCoords));
-	//»·¾³¹â
+	//ç¯å¢ƒå…‰
 	vec3 ambient = lights.ambient * vec3(texture(material.specular, TexCoords));
 	vec3 final = ambient + diffuse + specular;
 	return final;

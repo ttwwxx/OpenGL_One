@@ -6,7 +6,7 @@ LightDirection::LightDirection(glm::vec3 ambient, glm::vec3 specular, glm::vec3 
 	Specular(specular),
 	Diffuse(diffuse)
 {
-	UpdateDirection();
+	// UpdateDirection();  // Commented out to use the direction parameter
 }
 void LightDirection::UpdateDirection()
 {

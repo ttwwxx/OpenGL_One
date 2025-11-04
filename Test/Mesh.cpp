@@ -5,7 +5,7 @@ Mesh::Mesh(float vertices[])
 	this->vertices.resize(36);
 	//for (int i = 0; i < 36; i++)
 	//{
-	//	// √ø∏ˆVertex∂‘”¶8∏ˆfloat£∫3∏ˆposition + 3∏ˆnormal + 2∏ˆtexCoord
+	//	// ÊØè‰∏™VertexÂØπÂ∫î8‰∏™floatÔºö3‰∏™position + 3‰∏™normal + 2‰∏™texCoord
 	//	this->vertices[i].Position = glm::vec3(vertices[i * 8], vertices[i * 8 + 1], vertices[i * 8 + 2]);
 	//	this->vertices[i].Normal = glm::vec3(vertices[i * 8 + 3], vertices[i * 8 + 4], vertices[i * 8 + 5]);
 	//	this->vertices[i].TexCoords = glm::vec2(vertices[i * 8 + 6], vertices[i * 8 + 7]);
@@ -26,26 +26,24 @@ Mesh::Mesh(std::vector<Vertex>vertices, std::vector<unsigned int>indices, std::v
 
 void Mesh::Draw(Shader* shader)
 {
+	// Bind textures
 	for (size_t i = 0; i < textures.size(); i++)
 	{
 		if (textures[i].type == "texture_diffuse") 
 		{
 			glActiveTexture(GL_TEXTURE0);
 			glBindTexture(GL_TEXTURE_2D, textures[i].id);
-			shader->setInt("Material.diffuse", 0);
+			shader->setInt("material.diffuse", 0);
 		}
 		else if (textures[i].type == "texture_specular")
 		{
 			glActiveTexture(GL_TEXTURE1);
 			glBindTexture(GL_TEXTURE_2D, textures[i].id);
-			shader->setInt("Material.specular", 1);
+			shader->setInt("material.specular", 1);
 		}
-		
 	}
+	
 	glBindVertexArray(VAO);
-	/////∫Û√Ê“™…æ≥˝
-	//glDrawArrays(GL_TRIANGLES, 0, 36);
-	////////∫Û√Ê¥Úø™
 	glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
 	glBindVertexArray(0);
 	glActiveTexture(GL_TEXTURE0);
@@ -59,7 +57,7 @@ void Mesh::setUpMesh()
 	glGenBuffers(1, &VBO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * vertices.size(),&vertices[0], GL_STATIC_DRAW);
-	//////////∫Û√Ê¥Úø™
+	//////////ÂêéÈù¢ÊâìÂºÄ
 	glGenBuffers(1, &EBO);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO );
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int) * indices.size(), &indices[0], GL_STATIC_DRAW);

@@ -1,19 +1,13 @@
 #pragma once
 #include<vector>
 #include<string>
-#include<iostream>
 #include"Mesh.h"
 #include<assimp/Importer.hpp>
 #include<assimp/scene.h>
 #include<assimp/postprocess.h>
 #include"shader.h"
 #include"stb_image.h"
-
-struct Texture {
-	unsigned int id;
-	std::string type;
-	std::string path;
-};
+#include <iostream>
 
 class Model
 {
@@ -21,7 +15,7 @@ public:
 	Model(std::string path);
 	std::vector<Mesh> meshes;
 	std::string directory;
-	void Draw(Shader* shader);
+	void Draw(Shader* shader,const glm::mat4& modelMat);
 	std::vector<Texture> textures;
 
 	std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, std::string typeName);

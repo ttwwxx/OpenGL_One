@@ -1,9 +1,9 @@
 #pragma once
 #include <string>
+#include <iostream>
 #include <glm/glm.hpp>
-#include<vector>
-#include"Shader.h"
-#include<glm/glm.hpp>
+#include <vector>
+#include "Shader.h"
 
 
 struct Vertex
@@ -14,9 +14,9 @@ struct Vertex
 };
 struct Texture
 {
-	unsigned int id;
-	std::string type;
-	std::string path;
+	unsigned int id =  0;
+	std::string type = "";
+	std::string path = "";
 };
 class Mesh
 {
